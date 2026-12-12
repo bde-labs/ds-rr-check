@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest discover -s tests
+python3 -B - <<'PY'
+import subprocess
+import sys
+
+from ds_rr_check.hygiene import project_tree_problem
+
+problem = project_tree_problem('.')
+if problem:
+    raise SystemExit(problem)
+
+clean = b'key-tag 12345\nalgorithm 3 DSA\ndigest-type 2 SHA-256\nhex-digits 64\n'
+bad = b'key-tag 12345\nalgorithm 3 DSA\ndigest-type 2 SHA-256\nhex-digits 2\nerror bad-length\n'
+for module in ('ds_rr_check', 'ds_rr_check.cli'):
+    for sample, expected, code in (('clean', clean, 0), ('bad', bad, 1)):
+        result = subprocess.run([sys.executable, '-B', '-m', module, 'samples/' + sample + '-ds.txt'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if (result.returncode, result.stdout, result.stderr) != (code, expected, b''):
+            raise SystemExit('Sample mismatch: ' + module + ' ' + sample)
+PY
