@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ds-rr-check"
+version = "0.1.0"
+description = "Check one saved DS line for key tag, algorithm, digest type, and hex length."
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["ds", "dnssec", "dns", "digest", "rfc4034", "delegation", "hex"]
+dependencies = []
+
+[project.scripts]
+ds-rr-check = "ds_rr_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/ds-rr-check"
+Repository = "https://github.com/bde-labs/ds-rr-check"
+Issues = "https://github.com/bde-labs/ds-rr-check/issues"
+
+[tool.setuptools]
+packages = ["ds_rr_check"]
